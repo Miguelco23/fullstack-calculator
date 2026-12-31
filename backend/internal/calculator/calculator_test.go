@@ -119,3 +119,14 @@ func TestPercentage(t *testing.T) {
 		{name: "overflow", a: 1e308, b: 1000, wantErr: ErrOverflow},
 	})
 }
+
+// Large powers can be off in the last digits, so this checks closeness, not equality.
+func TestPowerPrecision(t *testing.T) {
+	got, err := Power(10, 33)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(got-1e33)/1e33 > 1e-14 {
+		t.Errorf("got %v, want about 1e+33", got)
+	}
+}

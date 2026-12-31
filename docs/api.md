@@ -154,6 +154,7 @@ Numbers are IEEE 754 double-precision floats (float64), the same type JavaScript
 - Some decimals have no exact representation, so `0.1 + 0.2` returns `0.30000000000000004`. The API returns the unrounded result, and the UI formats it for display.
 - Integers are exact only up to 2^53. For example, `9007199254740993` is read as `9007199254740992`.
 - Values too close to zero for a float64 become `0`. This applies to operands and results: `1e-200 * 1e-200` returns `200` with `{"result": 0}`.
+- `power` can be off in the last digits: `10^33` may return `1.0000000000000001e+33` instead of `1e+33`.
 - Negative zero is never returned: `0 * -5` returns `0`, not `-0`.
 
 An application that needs exact decimals, such as accounting, would need a decimal type instead.
