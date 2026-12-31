@@ -1,8 +1,9 @@
 /**
  * Formats an API result for display, hiding float64 noise such as 0.30000000000000004.
  *
- * Keeps up to 12 decimals and 15 significant digits. Numbers below 1 keep 12
- * significant digits instead, so tiny values are not shown as 0.
+ * Keeps up to 9 decimals and 15 significant digits. Numbers below 1 keep 9
+ * significant digits instead, so tiny values are not shown as 0. More decimals
+ * would show the noise of subtractions such as 1000.01 - 1000.
  */
 export function formatNumber(value: number): string {
   const size = Math.abs(value)
@@ -12,7 +13,7 @@ export function formatNumber(value: number): string {
     return String(value)
   }
   const integerDigits = size < 1 ? 0 : String(Math.trunc(size)).length
-  const significantDigits = Math.min(12 + integerDigits, 15)
+  const significantDigits = Math.min(9 + integerDigits, 15)
   const rounded = Number(value.toPrecision(significantDigits))
   // Rounding up the very largest numbers overflows.
   return String(Number.isFinite(rounded) ? rounded : value)
