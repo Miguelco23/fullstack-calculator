@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache: false # There are no dependencies to cache.
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          echo "$unformatted"
+          test -z "$unformatted"
+      - run: go vet ./...
+      - run: go test -cover ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run coverage
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t calculator .
+      - run: docker run --detach --name calculator --publish 8080:8080 calculator
+      - name: Check that the page and its script load
+        run: |
+          page=$(curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8080/)
+          echo "$page"
+          script=$(echo "$page" | grep -o '/assets/[^"]*\.js')
+          curl --fail --silent --show-error --output /dev/null "http://localhost:8080$script"
+      - name: Check one calculation
+        run: |
+          response=$(curl --fail --silent --show-error --data '{"a": 2, "b": 3}' http://localhost:8080/api/v1/add)
+          echo "$response"
+          test "$response" = '{"result":5}'
+      - name: Check that the server does not run as root
+        run: |
+          uid=$(docker top calculator -o pid,uid | awk 'NR == 2 { print $2 }')
+          echo "uid: $uid"
+          test "$uid" -gt 0
+      - name: Check that it stops cleanly
+        run: |
+          docker stop calculator
+          code=$(docker inspect --format '{{.State.ExitCode}}' calculator)
+          echo "exit code: $code"
+          test "$code" -eq 0
+      - name: Show server logs
+        if: failure()
+        run: docker logs calculator

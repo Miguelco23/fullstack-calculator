@@ -1,0 +1,10 @@
+# Only the source of both apps is needed.
+*
+!backend
+!frontend
+
+**/node_modules
+**/dist
+**/coverage
+**/*.out
+**/*.exe

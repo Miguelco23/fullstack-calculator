@@ -8,6 +8,7 @@ React frontend and Go REST API. Requirements: `docs/assignment.md`. API contract
   - `main.go`: starts the server
   - `internal/calculator/`: math logic, no HTTP
   - `internal/api/`: routes and handlers. Decoding, validation and error responses live in one shared place, not in each handler
+  - `internal/web/`: serves the built frontend from `STATIC_DIR`, if set
 - `frontend/`: React + TypeScript, Vite
 - `Dockerfile`: the Go server serves the built frontend
 
