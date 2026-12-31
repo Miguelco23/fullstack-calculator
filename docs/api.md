@@ -28,6 +28,7 @@ Every error under `/api/` has this shape:
 
 `code` is stable and safe to match on. `message` is for people, and its wording may change.
 A response reports one error, even if the request has several problems.
+A malformed URL, such as `/api/%zz`, is rejected by Go's HTTP server before it reaches the API, with a plain-text `400`.
 
 ## Requests
 
